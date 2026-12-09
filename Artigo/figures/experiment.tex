@@ -1,0 +1,42 @@
+% Figure: what the chatbots add (analysis/experiment/report.md) and how often the 2025 marker
+% sets catch a polished abstract (analysis/pairs/report.md, rewriting experiment).
+\begin{tikzpicture}
+  \begin{groupplot}[
+      group style={group size=2 by 1, horizontal sep=1.3cm},
+      height=3.7cm, ybar, ymin=0,
+      tick label style={font=\scriptsize}, label style={font=\footnotesize},
+      x tick label style={align=center, font=\scriptsize},
+      title style={font=\footnotesize\bfseries, yshift=-3pt},
+      axis lines*=left, ymajorgrids, grid style={gridline}, major tick length=2pt,
+      axis line style={ink2}, tick style={ink2},
+      error bars/error bar style={line width=0.5pt, ink},
+      error bars/error mark options={rotate=90, mark size=1.2pt, line width=0.5pt, ink},
+    ]
+    \nextgroupplot[title={Markers added per text}, ylabel={Markers},
+      width=0.6\textwidth, /pgf/bar width=9pt, ymax=7.6, ytick={0,2,4,6},
+      xmin=0.5, xmax=3.5, xtick={1,2,3},
+      xticklabels={{Polish\\Portuguese}, {Polish\\English}, {Translate\\into English}},
+      legend style={at={(0.02,1.0)}, anchor=north west, draw=none, fill=none, legend columns=3,
+        font=\scriptsize, cells={anchor=west},
+        /tikz/every even column/.append style={column sep=0.2cm}},
+      legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.24cm,0.12cm);}]
+    \addplot[fill=ink2, draw=none, error bars/.cd, y dir=both, y explicit] coordinates {
+      (1,2.21) +=(0,0.56) -=(0,0.51) (2,5.11) +=(0,0.58) -=(0,0.57)
+      (3,3.61) +=(0,0.72) -=(0,0.70)};
+    \addplot[fill=content, draw=none, error bars/.cd, y dir=both, y explicit] coordinates {
+      (1,2.44) +=(0,0.51) -=(0,0.55) (2,5.10) +=(0,0.71) -=(0,0.72)
+      (3,1.50) +=(0,0.55) -=(0,0.55)};
+    \addplot[fill=ambiguous, draw=none, error bars/.cd, y dir=both, y explicit] coordinates {
+      (1,0.79) +=(0,0.36) -=(0,0.34) (2,1.14) +=(0,0.36) -=(0,0.39)
+      (3,0.30) +=(0,0.45) -=(0,0.42)};
+    \legend{ChatGPT, Gemini, Claude}
+    \nextgroupplot[title={Abstracts with a marker}, ylabel={Rise in share (points)},
+      width=0.42\textwidth, /pgf/bar width=9pt, ymax=50, ytick={0,10,20,30,40,50},
+      xmin=0.5, xmax=2.5, xtick={1,2},
+      xticklabels={{Polish\\Portuguese}, {Polish\\English}},
+      nodes near coords, nodes near coords style={font=\scriptsize, text=ink}]
+    \addplot[fill=ink2, draw=none] coordinates {(1,8) (2,29)};
+    \addplot[fill=content, draw=none] coordinates {(1,14) (2,41)};
+    \addplot[fill=ambiguous, draw=none] coordinates {(1,0) (2,8)};
+  \end{groupplot}
+\end{tikzpicture}

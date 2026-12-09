@@ -56,15 +56,16 @@
   Chatbots built on large language models (LLMs) have favorite words, and since ChatGPT appeared,
   words such as \emph{delves} have become far more common in scientific abstracts. We looked for
   this footprint in 195,600 Portuguese and English abstracts published by SciELO Brazil journals
-  from 2015 to 2026, adapting the excess-vocabulary method of Kobak et al.\ to a smaller, bilingual
-  corpus. From 2018 to 2022, no more than six style words a year rose above their trend in either
-  language. In 2025, 108 did in
-  English and 69 in Portuguese, and from them we estimate that at least 17\% of the English and 13\%
-  of the Portuguese abstracts of that year went through an LLM. Within the same papers, the English
-  abstract did not gain clearly more of these marker words than the Portuguese one. Most Portuguese
-  markers are translations of English ones, a sign that chatbots carry their English word choices
-  into Portuguese. In an experiment, ChatGPT and Gemini added about five markers to each English
-  abstract they polished. The data can be explored on IAês, an open bilingual website.
+  from 2015 to 2026. Our main contribution is the method, a version of the excess-vocabulary
+  method of Kobak et al.\ adapted to a smaller, bilingual corpus. From 2018 to 2022, no more than
+  six style words a year rose above their trend in either language. In 2025, 108 did in English
+  and 69 in Portuguese, and from them we estimate that at least 17\% of the English and 13\% of the
+  Portuguese abstracts published that year were processed with an LLM. Within the same papers, the
+  English abstract did not gain clearly more of these marker words than the Portuguese one. Most
+  Portuguese markers are translations of English ones, a sign that chatbots carry their English
+  word choices into Portuguese. In an experiment, ChatGPT and Gemini added about five markers to
+  each English abstract they polished. The code and data are open, and IAês, a bilingual
+  website, presents the results.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -84,7 +85,7 @@ When authors do not report that a chatbot helped them, the text itself can give 
 favor certain words, and as more people use them, those words become more common across the
 literature. In PubMed abstracts, \w{delves} and \w{underscores} rose far above their trend after
 2022, much as \w{covid} had in 2020. From this \emph{excess vocabulary}, Kobak et al.\ estimated that
-at least 13.5\% of the abstracts of 2024 had been processed with an LLM \cite{kobak2025delving}.
+at least 13.5\% of the 2024 abstracts had been processed with an LLM \cite{kobak2025delving}.
 Later studies found similar traces in computer science and in full texts
 (Section~\ref{sec:related}), but almost all of this evidence comes from texts written in English.
 
@@ -118,8 +119,7 @@ Each part of the question has an expected answer, which we state as a hypothesis
     the English abstracts changed earlier and more than the Korean ones
     \cite{koo2026lexical,lee2026korean}.
   \item[\textbf{H3}] The Portuguese words that rose above their trend are mostly style words, and
-    they differ from the English ones, as would happen if chatbots had a separate style in each
-    language.
+    they differ from the English ones, as if chatbots had one style per language.
 \end{itemize}
 The second half of H3 was open to doubt from the start: in a study of news in 34 languages, GPT-4.1
 overused verbs meaning \w{emphasize} in 24 of them \cite{juzek2026crosslingual}. If chatbots behave
@@ -127,10 +127,26 @@ the same way in scientific abstracts, most of the Portuguese words should be tra
 English ones.
 
 Our objective is to measure this footprint year by year in both languages, in abstracts published
-from 2015 to 2026, and to compare the two abstracts of the same papers, as \cite{lee2026korean} did
-for Korean. We also test whether the Portuguese words are translations of English ones, ask three
-current chatbots to rewrite abstracts written before ChatGPT, and present IAês, an open bilingual
-website for exploring the data. The code and the data are open as well.
+from 2015 to 2026, and to compare the two abstracts of the same papers, as Lee did for Korean
+\cite{lee2026korean}. We also test whether the Portuguese words translate English ones and ask
+three chatbots to rewrite abstracts written before ChatGPT.
+
+The study makes three contributions.
+\begin{itemize}[nosep, leftmargin=1.1cm, labelsep=0.3cm, itemsep=1pt, topsep=2pt]
+  \item[\textbf{C1}] The main contribution is a method, a version of the excess-vocabulary method
+    that works on a small corpus in two languages. It compares only journals present in every year,
+    corrects for longer abstracts, tests each word against chance and against dependence on one
+    journal, picks the markers apart from the texts it measures and checks the estimate on years
+    before ChatGPT. With paired abstracts, it also compares the two languages within the same
+    papers and tests whether the markers of one translate those of the other
+    (Section~\ref{sec:method}).
+  \item[\textbf{C2}] To our knowledge, this is the first excess-vocabulary study of Portuguese and
+    of SciELO. It gives a lower bound on the share of abstracts processed with an LLM
+    (Section~\ref{sec:results}).
+  \item[\textbf{C3}] The data can be explored on IAês, a bilingual website, and the code is open,
+    so others can check every number and reuse the method.
+\end{itemize}
+
 Section~\ref{sec:foundations} introduces the concepts the study relies on,
 Section~\ref{sec:related} reviews related work, Section~\ref{sec:method} describes the data and
 methods, Section~\ref{sec:results} presents and discusses the results, and
@@ -151,7 +167,7 @@ this kind that received extra training to follow instructions. It is first shown
 requests with good answers (instruction tuning) and then adjusted toward the answers that human
 raters prefer (reinforcement learning from human feedback, or RLHF) \cite{ouyang2022training}. This
 extra training makes a chatbot useful for editing and translating on request, and it may also shape
-the way the chatbot writes, as discussed next.
+the way the chatbot writes.
 
 \subsection{Why chatbots favor certain words}
 \label{sec:vocab}
@@ -189,17 +205,17 @@ The expected share $q_Y$ extends the trend of two earlier years:
   q_Y = p_{Y-2} + 2\,\max\left(p_{Y-2} - p_{Y-3},\; 0\right).
   \label{eq:expected}
 \end{equation}
-Suppose a word appeared in 1.0\% of the abstracts of 2021 and in 1.2\% of those of 2022. It was
+Suppose a word appeared in 1.0\% of the 2021 abstracts and in 1.2\% of the 2022 abstracts. It was
 gaining 0.2 points a year, so for 2024, two years later, we expect $1.2 + 2 \times 0.2 = 1.6\%$.
 Two details of the formula matter. It skips the year right before $Y$, so that the trend for 2024
-comes from 2021 and 2022, before chatbots were in wide use. And it never assumes a decline: if the
+comes from 2021 and 2022, before chatbots were in wide use. It also never assumes a decline: if the
 word was losing ground, the formula expects it to stay where it was, which makes an excess harder
 to find, not easier.
 
-A word is in excess when $p$ clearly exceeds $q$. The distance can be measured as a gap,
+A word is an excess word when $p$ clearly exceeds $q$. The distance can be measured as a gap,
 $\delta = p - q$, or as a ratio, $r = p/q$. If the word of the example reached 4\% in 2024, its gap
 would be 2.4 points and its ratio 2.5. The gap suits common words. The ratio suits rare ones, whose
-share can multiply several times and still move by only a fraction of a point.
+share can multiply several times yet move by a fraction of a point.
 
 Not every excess word points to a chatbot. In 2020, \w{covid} and \w{pandemic} rose far above any
 trend because the subject of research had changed. The method therefore separates \emph{content
@@ -212,19 +228,20 @@ attributes to LLMs only the style words that rose after 2022. We call these word
 Excess words show that something changed, but not how many abstracts the change reached. A simple
 argument gives at least a minimum. Take a set of markers, and let $p$ be the share of a year's
 abstracts that contain at least one of them and $q$ the share expected without LLMs. If a share $f$
-of the abstracts went through an LLM, and a share $s$ of those contain a marker, then
+of the abstracts was processed with an LLM, and a share $s$ of those contain a marker, then
 \begin{equation}
   p = (1-f)\,q + f\,s
   \quad\Longrightarrow\quad
   \Delta = p - q = f\,(s - q) \le f,
   \label{eq:bound}
 \end{equation}
-so the gap $\Delta$ can never exceed $f$. If 50\% of the abstracts of a year contain a marker where
-35\% were expected, at least 15\% of them went through an LLM. The true share is usually well above
+so the gap $\Delta$ can never exceed $f$. If 50\% of a year's abstracts contain a marker where
+35\% were expected, at least 15\% of them were processed with an LLM. The true share is usually well above
 the gap, because many processed texts contain no marker ($s < 1$) and some unprocessed texts contain
 one anyway ($q > 0$). Since $s$ cannot exceed 1, the same equation also gives a tighter bound,
 $f \ge \Delta/(1-q)$ \cite{holzwarth2026most}, which in the example is $15/65$, or 23\%. Both bounds
-rest on one assumption, that the texts no LLM touched keep following the trend. They would overstate
+rest on one assumption, that the texts written without an LLM keep following the trend. They would
+overstate
 $f$ if authors picked up the marker words on their own (Section~\ref{sec:alternatives}).
 
 Estimating $\Delta$ has one trap. Markers are picked because they rose, and some of them rose partly
@@ -251,8 +268,7 @@ the other gives a difference in differences \cite{angrist2009mostly}: if the Eng
 points and the Portuguese share 10, the estimate is 5 points, and whatever affected both versions
 alike cancels out. The comparison is fair only if the markers of the two languages are equally
 likely to catch an edit, a condition that the experiment of Section~\ref{sec:experiment} lets us
-examine. The design also cannot show who produced each version, whether the authors, a translator
-or a tool.
+examine. The design also cannot show who wrote each version: the authors, a translator or a tool.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Related work}
@@ -268,8 +284,8 @@ of known human and LLM texts to estimate how much text was modified
 \cite{siler2026diffusion,holzwarth2026most}. Table~\ref{tab:related} compares what the main studies
 do and what they estimate. Some of them also compare countries. In PubMed, for instance, the excess
 was about four times larger for papers from China, South Korea and Taiwan than for papers from the
-United Kingdom and Australia \cite{kobak2025delving}. But all these authors write in English, so
-such comparisons cannot show how the footprint differs between two languages.
+United Kingdom and Australia \cite{kobak2025delving}. All these authors write in English, however,
+so such comparisons cannot show how the footprint differs between two languages.
 
 Outside English, the evidence is thin. In about 880,000 abstracts of Korean humanities and social
 science journals, English style words such as \w{additionally} rose sharply from 2023 on, and
@@ -325,10 +341,11 @@ the tables it produces, the prompts, the word labels and the chatbots' replies a
 repository\footnote{\repo}, so every number in this paper can be traced and recomputed. Each
 analysis step runs in minutes on a desktop computer, and the data collection can be repeated from
 the public SciELO and Crossref APIs. The same data are presented on IAês\footnote{\site. The name
-joins \emph{IA}, Portuguese for AI, and \emph{-ês}, the ending of language names such as
-\emph{português} and of words such as \emph{juridiquês} (legalese).}, a website in English and Portuguese where readers can follow any word over
-time, compare fields, read the sampled papers and the experiment's texts side by side, and see
-which marker words a text of their own contains (Figure~\ref{fig:site-time-machine}).
+joins \emph{IA}, Portuguese for AI, and \emph{-ês}, the ending of \emph{português} and of words
+such as \emph{juridiquês} (legalese).}, a website in English and Portuguese where readers can
+follow any word over time, compare fields, read the sampled papers and the experiment's texts side
+by side, and see which marker words a text of their own contains
+(Figure~\ref{fig:site-time-machine}).
 
 \begin{figure}[t]
   \centering
@@ -350,9 +367,8 @@ published from 2015 to 2026 that had an abstract, 214,252 records in all. We dat
 the earliest publication date that Crossref records, so 2026 is a partial year throughout this
 paper. Crossref has two drawbacks for our purposes. It usually keeps a single abstract per article,
 in the language of the article, which suits an analysis by language but cannot pair the two
-abstracts of one paper. And its coverage is uneven: some journals deposit no abstracts, and others
-deposited them for a few years, stopped and started again, a problem we return to in
-Section~\ref{sec:excess-method}.
+abstracts of one paper. Its coverage is also uneven: some journals deposit no abstracts, and others
+deposited them for a few years, stopped and started again (Section~\ref{sec:excess-method}).
 
 Before counting words, we cleaned the corpus with filters close to those of Kobak et al. We removed
 duplicate records, errata and retraction notices, abstracts shorter than 250 or longer than 4,000
@@ -362,28 +378,27 @@ point to one language, and abstracts with a second abstract or the keywords atta
 Spanish. We set the Spanish ones aside, so the analyses use 195,600 abstracts. As in Kobak et al.,
 a word is any sequence of four or more letters, which leaves out most function words. We lowercase
 the text, keep accented letters, split words at hyphens and digits, and count each word at most
-once per abstract. Words are counted in the form in which they appear, so \w{delve}, \w{delves} and
-\w{delving} are three different words.
+once per abstract. Words are counted as they appear, so \w{delve}, \w{delves} and \w{delving} are
+three words.
 
 To pair the two languages, we turned to ArticleMeta, which keeps every abstract of an article. It
 is slow, taking one to three seconds per article, so we drew a random sample of 1,300 articles per
-year from all the journals. After the same cleaning,
-9,312 papers from 315 journals had a usable abstract in both Portuguese and English, between 695
-and 865 per year.
+year from all the journals. After the same cleaning, 9,312 papers from 315 journals had a usable
+abstract in both languages, 695 to 865 per year.
 
 \subsection{Excess words}
 \label{sec:excess-method}
 
 For each language, year and word, we computed the observed share $p$ and the expected share $q$ of
-Section~\ref{sec:excess-theory}. The expected share depends on which earlier years define the trend,
-and we used two baselines for two purposes. The \emph{rolling baseline} applies
+Section~\ref{sec:excess-theory}. The expected share depends on which earlier years define the
+trend, and we used two baselines for two purposes. The \emph{rolling baseline} applies
 Equation~\ref{eq:expected} to every year, so each year, before or after ChatGPT, is compared with a
 trend over the same span. This makes the years before 2023 a fair reference for how many excess
 words appear when there are no chatbots, and we used it to count excess words year by year (H1).
 Its weakness is that, for 2025 and 2026, the trend already includes years with ChatGPT, which makes
 their counts conservative. The \emph{fixed baseline} avoids this by predicting every year after
-2022 from 2021 and 2022 alone, as $q_Y = p_{2022} + (Y - 2022)\max(p_{2022} - p_{2021}, 0)$. We used
-it for the lower bound, for the marker sets of the same-paper test and for the site.
+2022 from 2021 and 2022 alone, as $q_Y = p_{2022} + (Y - 2022)\max(p_{2022} - p_{2021}, 0)$. We
+used it for the lower bound, the same-paper marker sets and the site.
 
 Our corpus has between 5,000 and 14,000 usable abstracts per language and year, about a hundred
 times fewer than PubMed. In a corpus this small, chance and changes in the corpus itself can easily
@@ -401,23 +416,23 @@ word. We sorted the abstracts of the baseline years into ten length bands (decil
 each later year so that every band counts as much as it did in the baseline. A word cannot rise
 just because the texts grew.
 
-The third makes the selection stricter. An excess word had to appear in at least ten abstracts of
-the year and pass three tests. It had to meet the thresholds of Kobak et al., a gap $\delta > 0.01$
-or a ratio $r > 2^{-\log_{10}(p)/4}$, a bar that falls as the word gets more common, from 2 for
-$p = 10^{-4}$ to 1.41 for $p = 10^{-2}$.\footnote{Kobak et al.\ print this threshold without the
-minus sign, and we follow their code.} Its gap had to pass a $z$ test that accounts for the noise of
-both the year and the baseline years. Thousands of words are tested in each language and year, and
-some would pass by chance alone, so we applied the Benjamini-Hochberg correction, which keeps the
-expected share of false alarms among the selected words at 5\% \cite{benjamini1995controlling}. And
-the word had to be used by at least five journals, none of them holding more than half of its uses.
-This last condition, which we call the spread test, removes words that a single journal brings in,
-for instance with a special issue.
+The third makes the selection stricter. An excess word had to appear in at least ten of the year's
+abstracts and pass three tests. It had to meet the thresholds of Kobak et al., a gap $\delta >
+0.01$ or a ratio $r > 2^{-\log_{10}(p)/4}$, a bar that falls as the word gets more common, from 2
+for $p = 10^{-4}$ to 1.41 for $p = 10^{-2}$.\footnote{Kobak et al.\ print this threshold without
+the minus sign. We include it, as their code does.} Its gap had to pass a $z$-test that accounts
+for the noise of both the year and the baseline years. Thousands of words are tested in each
+language and year, and some would pass by chance alone, so we applied the Benjamini-Hochberg
+correction, which keeps the expected share of false alarms among the selected words at 5\%
+\cite{benjamini1995controlling}. Finally, the word had to be used by at least five journals, none
+of them holding more than half of its uses. This last condition, the spread test, removes words
+that one journal brings in, for instance with a special issue.
 
 \subsection{Style labels}
 \label{sec:labels}
 
 To tell style words from content words, we asked Claude Opus 5.5 to label as style, content or
-ambiguous each of the 1,682 words that came out as excess in any of our runs (any year, language,
+ambiguous each of the 1,682 words flagged as excess words in any of our runs (any year, language,
 baseline or half of the corpus). The words came in alphabetical order and without their year, so
 the model could not tell which period a word belonged to. To check the labels, the first author
 labeled a random sample of 100 words per language without seeing Claude's, using only style and
@@ -433,19 +448,19 @@ therefore lean conservative. For the 200 sampled words, the first author's label
 
 The lower bound of Section~\ref{sec:bound-theory} needs a set of marker words for each language and
 year. For each year from 2023 on, the candidates are that year's excess style words under the fixed
-baseline. Following Kobak et al., we kept only the candidates rarer than a threshold $T$, since rare
-words are more specific to LLM text. We tried thresholds from 0.2\% to 10\% of the abstracts, and no
-threshold at all, and kept the one that made the gap $\Delta$ largest. This choice looks at the
-data, which is the trap described in Section~\ref{sec:bound-theory}, so we cross-fitted the
+baseline. Following Kobak et al., we kept only the candidates rarer than a threshold $T$, since
+rare words are more specific to LLM text. We tried thresholds from 0.2\% to 10\% of the abstracts,
+and no threshold at all, and kept the one that made the gap $\Delta$ largest. This choice looks at
+the data, which is the trap described in Section~\ref{sec:bound-theory}, so we cross-fitted the
 estimate. We split the abstracts at random into two halves by DOI, chose the markers and the
 threshold on one half and measured $\Delta$ on the other, then swapped the halves and averaged the
-two results, much as \cite{lee2026korean} did with a split by journal. The standard errors come
+two results, much as Lee did with a split by journal \cite{lee2026korean}. The standard errors come
 from a bootstrap \cite{efron1979bootstrap}: we recomputed the gap on 1,000 random resamples of the
-journals of the panel, with the marker sets held fixed. We resampled journals, not abstracts,
-because the abstracts of one journal share editors, rules and topics.
+panel's journals, with the marker sets held fixed. We resampled journals, not abstracts, since
+abstracts from one journal share editors, rules and topics.
 
 Besides the cross-fitted gap, we report the tighter bound $\Delta/(1-q)$ and the same-data estimate,
-in which the markers are chosen and measured on all abstracts, as Kobak et al. did. A placebo checks
+in which the markers are chosen and measured on all abstracts, as Kobak et al.\ did. A placebo checks
 that the procedure stays quiet when it should. We took the same-data markers of each year and
 measured their gap six years earlier, in 2017 to 2020, with 2015 and 2016 as the baseline. With no
 chatbots in those years, the gap should be near zero. Three
@@ -456,24 +471,24 @@ extended from two years is noisy in a corpus of this size.
 \subsection{Same papers (H2)}
 \label{sec:h2-method}
 
-For the same-paper test, we checked, for each paper of the ArticleMeta sample, whether its English
+For the same-paper test, we checked, for each paper in the ArticleMeta sample, whether its English
 abstract contains an English marker and whether its Portuguese abstract contains a Portuguese one.
 The markers are the cross-fitted sets of the lower bound, taken from the Crossref half that the
 paper's DOI does not belong to, so a paper never helped choose the markers that judge it. The test
-covers 2025 and 2026 only. These are the years with at least ten markers per half in both
-languages, since the Portuguese sets of 2023 and 2024 have one word or none.
+covers 2025 and 2026 only, the years with at least ten markers per half in both languages; the
+earlier Portuguese sets have one word or none.
 
 With fewer than 900 papers a year, a trend fitted on two years would be too noisy, so the expected
 share is simply that of 2021 and 2022, standardized to the length quintiles (five length bands) of
 those years. The estimate is the difference in differences of Section~\ref{sec:paired-theory}, that
 is, how much more the English share rose than the Portuguese share in the same papers. Its 95\%
 intervals and one-sided $p$-values come from 2,000 bootstrap resamples of the journals, each with
-all its papers of every year. As a placebo, we applied the same sets and span to 2015-2016 and
+all its papers from every year. As a placebo, we applied the same sets and span to 2015-2016 and
 2019-2020.
 
 Three further analyses help to read the result. For the timing, we applied the 2025 sets to every
 year from 2015 to 2026. For robustness, we dropped the length standardization, used 2019 to 2022 as
-the baseline and used the same-data marker sets. And to see whether the Portuguese markers could
+the baseline and used the same-data marker sets. Finally, to see whether the Portuguese markers could
 simply come from translating an edited English abstract, we measured their rise in the papers whose
 English abstract has no marker and recomputed the lower bound with only the Portuguese markers that
 have no English counterpart in the H3 test, described next.
@@ -483,10 +498,10 @@ have no English counterpart in the H3 test, described next.
 
 If the Portuguese markers were mostly translations of English ones, a Portuguese marker should
 translate into an English marker more often than a comparable Portuguese word that never rose. The
-markers of this test are the excess style words of 2024 to 2026 under either baseline, 349 in
-Portuguese and 437 in English. Each marker gets a control: the word of the same
-language with the closest frequency in 2021-2022 that was never in excess and that Claude, given
-the same instructions, labels as style. Claude gave the dictionary form of every marker (\w{delve}
+markers in this test are the excess style words of any year from 2024 to 2026 under either
+baseline, 349 in Portuguese and 437 in English. Each marker gets a control: the word of the same
+language with the closest frequency in 2021-2022 that was never an excess word and that Claude,
+given the same instructions, labels as style. Claude gave the dictionary form of every marker (\w{delve}
 for \w{delves}) and translated markers and controls, shuffled together, into the other language,
 listing the usual translations of each word. We say that a word \emph{hits} when one of its
 translations, in dictionary form, is the dictionary form of a marker of the other language.
@@ -511,117 +526,107 @@ abstract as the human reference. Each task has 80 abstracts, ten per subject are
 appears in two tasks. Each prompt was written in the language of the source abstract and asked for
 an abstract ready to submit to a journal, with the meaning, data and numbers of the original. Three
 chatbots did every task with the same prompts, in batches of ten abstracts per new conversation, on
-30 and 31 October 2026: ChatGPT (GPT-6 Luna, the model of the free plan, in temporary chats),
+30 and 31 October 2026: ChatGPT (GPT-6 Luna, the free plan's model, in temporary chats),
 Gemini 3.6 Flash (Google AI Pro plan) and Claude Sonnet 5.5 (through the command-line mode of
 Claude Code, without tools).
 
 For each text, we counted the H3 markers before and after the chatbot's pass, with intervals from
 resampling the texts. We also listed the words each model adds or drops, counting a word when the
-number of texts that contain it changes by at least 4 of 80. To connect the experiment with the
-same-paper test, we checked whether each text contains a marker of the cross-fitted sets of 2025
-and 2026.
+number of texts that contain it changes by at least 4 of 80, and compared the share of markers
+among the added and the dropped words with a one-sided Fisher exact test. Its $p$-values are
+descriptive only, since words from the same texts are not independent. To connect the experiment
+with the same-paper test, we checked whether each text contains a marker of the 2025 and 2026
+cross-fitted sets.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{Results and discussion}
 \label{sec:results}
 
+The results follow the order of the hypotheses and end with the rewriting experiment. In short,
+style words rose above their trend in both languages after 2022, the Portuguese abstracts gained
+almost as many markers as the English ones, most Portuguese markers translate English ones, and
+chatbots add these markers when they rewrite a text.
+
 \subsection{Style words rose above their trend in both languages (H1)}
 \label{sec:h1}
 
-Before ChatGPT, few words rose above their trend. From 2018 to 2022, the rolling baseline finds at
-most one style word a year in Portuguese and six in English. In 2020 and 2021, content words
-outnumber style words among the excess words, and many are about the pandemic, such as \w{covid},
-\w{pandemia}, \w{coronavírus} and \w{sars} (Figure~\ref{fig:excess}). From 2023 on, the picture
-changes. The number of excess style words grows every year, from 14 in 2023 to 50, 108 and 150 in
-English and from 2 to 10, 69 and 126 in Portuguese, and since 2024 style words have outnumbered
-content words every year. Against the fixed 2021-2022 baseline, which keeps the years with ChatGPT
-out of the trend, the counts of 2025 are larger still: 201 in English and 99 in Portuguese.
+Before ChatGPT, few words rose above their trend (Figure~\ref{fig:excess}). From 2018 to 2022, the
+rolling baseline finds at most one style word a year in Portuguese and six in English. In 2020 and
+2021, content words outnumber style words among the excess words, and many of them are about the
+pandemic, such as \w{covid}, \w{pandemia} and \w{sars}.
+
+From 2023 on, the number of excess style words grows every year. In 2025 it reaches 108 in English
+and 69 in Portuguese, and since 2024 style words have outnumbered content words in both languages.
+Against the fixed 2021-2022 baseline, which keeps the years with ChatGPT out of the trend, the
+2025 counts are larger still: 201 in English and 99 in Portuguese.
 
 \begin{figure}[!htb]
   \centering
   \input{figures/excess-words}
-  \caption{Style words above their trend rose after 2022 in both languages. Excess words per year
-    in each language, by label, with the rolling baseline. In 2020 and 2021, content words, many
-    about the COVID-19 pandemic, outnumbered style words. 2026 runs through October.}
+  \caption{Excess words per year in each language, by label, with the rolling baseline. Style words
+    rose after 2022. In 2020 and 2021, content words, many about COVID-19, outnumbered them. 2026
+    runs through October.}
   \label{fig:excess}
 \end{figure}
 
 English moved a year earlier than Portuguese. Part of that lead may come from publication delays,
-which differ between journals, since many articles of 2023 were written before ChatGPT. The counts
-are also better at comparing years than languages, because the tests depend on how many abstracts a
-language has in a year.
+which differ between journals, since many articles published in 2023 were written before ChatGPT.
+The counts are also better at comparing years than languages, because the tests depend on how many
+abstracts a language has in a year.
 
-The English excess style words of 2024 to 2026 include words known to be overused by chatbots
-(Section~\ref{sec:vocab}), such as \w{delves}, \w{underscores} and \w{intricate}, along with others
-such as \w{scalable} and \w{outperforming}. Among the Portuguese markers of 2025, the highest ratios
-belong to \w{multifacetada} (multifaceted), \w{moldam} (they shape), \w{tensionam} (they strain),
+From 2024 to 2026, the English excess style words include words known to be overused by chatbots
+(Section~\ref{sec:vocab}), such as \w{delves}, \w{underscores} and \w{intricate}, and others such
+as \w{scalable} and \w{outperforming}. The 2025 Portuguese markers with the highest ratios are
+\w{multifacetada} (multifaceted), \w{moldam} (they shape), \w{tensionam} (they strain),
 \w{perpetuando} (perpetuating) and \w{exigindo} (demanding). Some of the rises are large. In 2025,
-\w{underscore} appeared in 20.7 times as many English abstracts as the 2021-2022 trend predicted,
-\w{examines} in 6.4 times as many and the Portuguese \w{crucial} in 5.7 times as many. H1 holds in
-both languages.
+\w{underscore} appeared in about 21 times as many English abstracts as its trend predicted, and the
+Portuguese \w{crucial} in about 6 times as many. H1 holds in both languages.
 
-\subsection{The lower bound reached 13\% to 17\% of the abstracts of 2025}
+\subsection{The lower bound reached 13\% to 17\% of the 2025 abstracts}
 \label{sec:bound}
 
-How many abstracts do these words represent? Table~\ref{tab:bound} gives the cross-fitted lower
-bound. In English, the gap was 0.5 points in 2023, 11.2 in 2024, 17.3 in 2025 and 15.8 in partial
-2026. In Portuguese, it stayed near zero until 2024, while the marker sets still had one word or
-none, and then reached 12.7 in 2025 and 19.4 in 2026. Put plainly, if the abstracts that no LLM
-touched kept to their trend, at least one in six English abstracts and one in eight Portuguese
-abstracts of 2025 went through an LLM. The tighter bound $\Delta/(1-q)$ raises these shares to
-29.5\% and 22.2\%.
+How many abstracts do these words represent? Figure~\ref{fig:bound} shows the cross-fitted lower
+bound. In English, the bound was near zero in 2023, rose to 11.2\% in 2024 and reached 17.3\% in
+2025, when 54.1\% of the abstracts contained a marker and 36.8\% were expected to. In Portuguese, it
+stayed near zero until 2024, while the marker sets still had one word or none, and reached 12.7\%
+in 2025 (52.5\% against 39.8\%). Put plainly, if the abstracts written without an LLM kept to their
+trend, at least one in six English abstracts and one in eight Portuguese abstracts published in
+2025 were processed with an LLM. The tighter bound $\Delta/(1-q)$ raises these shares to 29.5\% and
+22.2\%. In the first ten months of 2026, the bound stood at 15.8\% in English and 19.4\% in
+Portuguese.
 
-\begin{table}[!htb]
+\begin{figure}[!htb]
   \centering
-  \caption{Lower bound on the share of abstracts processed by an LLM (percent), with the 2021-2022
-    baseline. Markers: words chosen on each half of the corpus. Obs. and exp.: observed and expected
-    share of abstracts with a marker. Gap and $\Delta/(1-q)$: averages of the two cross-fitted
-    halves, $\pm$ standard error from resampling journals. Panel: journals and abstracts of the
-    year. Same data: markers chosen and measured on all abstracts. Placebo: the same-data markers
-    and span, from 2015-2016.}
-  \label{tab:bound}
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{llrrrrrrrr}
-    \toprule
-    Language & Year & Markers & Obs. & Exp. & Gap & $\Delta/(1-q)$ & Panel & Same data & Placebo \\
-    \midrule
-    Portuguese & 2023 & 1/0   & 5.5  & 3.8  & $1.8 \pm 0.9$  & 1.8  & 169 / 6,879 & 3.4  & $0.9 \pm 0.6$ \\
-               & 2024 & 1/0   & 2.6  & 2.2  & $0.4 \pm 0.7$  & 0.4  & 167 / 6,163 & 6.5  & $-1.4 \pm 1.6$ \\
-               & 2025 & 50/34 & 52.5 & 39.8 & $12.7 \pm 1.7$ & 22.2 & 168 / 6,431 & 19.5 & $0.3 \pm 2.6$ \\
-               & 2026 & 64/73 & 51.9 & 32.5 & $19.4 \pm 2.9$ & 29.8 & 148 / 5,230 & 26.2 & $0.1 \pm 1.5$ \\
-    \midrule
-    English    & 2023 & 1/3   & 4.6  & 4.1  & $0.5 \pm 0.9$  & 0.6  & 143 / 7,804 & 5.0  & $0.5 \pm 2.2$ \\
-               & 2024 & 23/16 & 46.0 & 34.8 & $11.2 \pm 1.5$ & 17.1 & 142 / 7,418 & 15.2 & $-1.8 \pm 1.7$ \\
-               & 2025 & 55/97 & 54.1 & 36.8 & $17.3 \pm 1.6$ & 29.5 & 143 / 8,144 & 22.8 & $0.8 \pm 1.2$ \\
-               & 2026 & 99/68 & 55.1 & 39.4 & $15.8 \pm 3.6$ & 27.1 & 131 / 6,606 & 26.9 & $2.1 \pm 1.4$ \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+  \input{figures/lower-bound}
+  \caption{Cross-fitted lower bound on the share of abstracts processed with an LLM (labeled), the
+    same-data estimate and the placebo (each year's same-data markers, measured six years earlier).
+    Bars: two standard errors. Each point rests on 131 to 169 journals and 5,230 to 8,144
+    abstracts; the full table is in \texttt{analysis/report.md} in the repository.}
+  \label{fig:bound}
+\end{figure}
 
-Two results suggest that the bound reflects a real change and not a quirk of the procedure. The
-placebo gaps lie between $-1.8$ and 2.1 points, all within two standard errors of zero, so the
-procedure finds no jump where none should exist. And the three checks of
-Section~\ref{sec:bound-method} keep the bound of 2025 between 12.2\% and 13.9\% in Portuguese and
-between 13.5\% and 17.3\% in English.
+Two results suggest that the bound reflects a real change, not a quirk of the procedure. The
+placebo gaps lie between $-1.8$ and 2.1 points, all within two standard errors of zero, so no jump
+appears where none should. The three checks of Section~\ref{sec:bound-method} keep the 2025 bound
+at 12.2\% to 13.9\% in Portuguese and 13.5\% to 17.3\% in English.
 
-Cross-fitting matters for the size of the estimate. The same-data estimates run higher, by up to 11
-points (English in 2026: 26.9 against 15.8), and this difference is the optimism that cross-fitting
-removes. For comparison, the same-data procedure gave at least 13.5\% for PubMed in 2024
-\cite{kobak2025delving} and gives 15.2\% for SciELO's English abstracts of 2024, or 11.2\% once
-cross-fitted.
+Cross-fitting matters for the size of the estimate. The same-data estimates run higher in every
+year, by up to 11 points, and this difference is the optimism that cross-fitting removes. For
+comparison, the same-data procedure gave at least 13.5\% for PubMed in 2024
+\cite{kobak2025delving} and gives 15.2\% for SciELO's English abstracts in the same year, or
+11.2\% once cross-fitted.
 
 \subsection{The English abstracts did not gain clearly more markers (H2)}
 \label{sec:h2}
 
 The same papers let us compare the two languages directly, and there the English abstracts did not
 gain clearly more markers than the Portuguese ones (Table~\ref{tab:h2}). From 2021-2022 to
-2025-2026, the share of English abstracts with an English marker rose 17.5 points, and the share of
-Portuguese abstracts with a Portuguese marker rose 14.9 points. The difference, 2.7 points
-[$-1.9$, 7.0] ($p = 0.14$), is about the size of the placebo difference, 2.4 [$-1.8$, 6.5], and it
-stays between 0.2 and 2.7 points in the three robustness checks. With about 700 papers in each of
-these years, the data are compatible both with no difference and with an English lead of up to
-about 7 points. We cannot rule out a small lead, but we cannot claim one either.
+2025-2026, the share of English abstracts with an English marker rose 17.5 points, and the share
+of Portuguese abstracts with a Portuguese marker rose 14.9 points. The difference, 2.7 points
+($p = 0.14$), is about the size of the placebo difference and stays between 0.2 and 2.7 points in
+the three robustness checks. With about 700 papers in each of these years, the data are compatible
+both with no difference and with an English lead of up to about 7 points. We cannot rule out a
+small lead, but we cannot claim one either.
 
 \begin{table}[!htb]
   \centering
@@ -649,58 +654,63 @@ about 7 points. We cannot rule out a small lead, but we cannot claim one either.
 \end{table}
 
 Year by year, the two languages did not always move together (Figure~\ref{fig:same-paper}). With
-the 2025 marker sets applied to every year, the yearly differences before 2023 all have intervals
-that include zero. In 2024, English abstracts rose 8.6 points and Portuguese ones 1.8, a difference
-of 6.8 points [1.1, 12.4]. In 2025 the gap nearly closed, with rises of 14.6 and 12.2 points. In
-partial 2026 the 2025 sets put English ahead again, by 9.4 points [2.4, 15.7], while the sets
-chosen on 2026 abstracts give a difference of only 3.0 [$-3.5$, 9.4]. We read these yearly leads
-with caution, because they come from an exploratory check and have other possible explanations. The
-Portuguese vocabulary of chatbots may have changed from year to year, so that the 2025 markers miss
-part of the use in 2024 and 2026, and Portuguese words are spread over more inflected forms than
-English ones, which may delay their detection.
+the 2025 marker sets applied to every year, the difference stays near zero before 2023. English
+then leads by 6.8 points [1.1, 12.4] in 2024, the gap nearly closes in 2025, and English leads
+again in 2026, by 9.4 points [2.4, 15.7]. The sets chosen on the 2026 abstracts, however, give a
+difference of only 3.0 points for that year (Table~\ref{tab:h2}).
+
+We read these yearly leads with caution, because they come from an exploratory check and have
+other possible explanations. Chatbots' Portuguese vocabulary may have changed from year to year, so
+that the 2025 markers miss part of the use in 2024 and 2026. Portuguese words are also spread over
+more inflected forms than English ones, which may delay their detection.
 
 \begin{figure}[!htb]
   \centering
   \input{figures/same-paper}
-  \caption{Year by year, the English abstracts of the same papers rose more than the Portuguese ones
-    in 2024 and in partial 2026, but not in 2025 (exploratory check, 2025 marker sets on every
-    year). Left: rise in the share of abstracts with a marker over 2021-2022. Right: difference
-    between the two rises. Bars: 95\% intervals; dashed line: release of ChatGPT.}
+  \caption{Same papers, 2025 marker sets on every year (exploratory check). Left: rise over
+    2021-2022 in the share with a marker. Right: English minus Portuguese rise. Bars: 95\%
+    intervals; dashed line: release of ChatGPT.}
   \label{fig:same-paper}
 \end{figure}
 
-Why did the two languages rise together? It helps to look at which abstracts carry the markers. With
-the 2025 sets and shares not standardized, the share of papers with a marker in both abstracts
-doubled, from 15.4\% in 2021-2022 to 30.6\% in 2025, while the shares with a marker only in the
-English abstract (23.1\% to 24.2\%) or only in the Portuguese one (21.4\% to 19.8\%) barely moved.
-Had authors used chatbots mostly for the English version, the English-only group would have grown.
-Either both versions are edited, or an edited version is translated into the other, and the data
-cannot tell these two workflows apart.
+Why did the two languages rise together? It helps to look at which abstracts carry the markers.
+With the 2025 sets and shares not standardized, the share of papers with a marker in both abstracts
+doubled, from 15\% in 2021-2022 to 31\% in 2025. The shares with a marker in only one abstract
+barely moved (23\% to 24\% for the English one, 21\% to 20\% for the Portuguese one). Had authors
+used chatbots mostly for the English version, the English-only group would have grown. Either both
+versions are edited, or an edited version is translated into the other, and the data cannot tell
+the two apart.
 
-Translating an edited English abstract cannot explain all of the Portuguese rise, though. Among the
-papers whose English abstract has no marker, the share of Portuguese abstracts with one still rose
-12.7 points [8.7, 16.6] from 2021-2022 to 2025-2026. That is two thirds of the rise among the papers
-whose English abstract has one, 19.0 points [14.8, 23.6], although an English abstract may carry LLM
-words outside the marker sets. The Crossref corpus points the same way. The Portuguese markers with
-no English counterpart in the H3 test give, on their own, a bound of 14.0\% ($\pm 2.5$) for 2026 (in
-2025 too few of them pass the tests).
+Translating an edited English abstract cannot explain all of the Portuguese rise, however. Among
+the papers whose English abstract has no marker, the share of Portuguese abstracts with one still
+rose 12.7 points [8.7, 16.6] from 2021-2022 to 2025-2026, two thirds of the rise among the papers
+whose English abstract has one. An English abstract may, of course, carry LLM words outside the
+marker sets. The Crossref corpus points the same way: the Portuguese markers with no English
+counterpart in the H3 test give, on their own, a bound of 14.0\% ($\pm 2.5$) for 2026 (in 2025 too
+few pass the tests).
 
-H2 is not supported. The only signs of an English lead, in 2024 and in partial 2026, come from an
-exploratory check.
+H2 is not supported. The only signs of an English lead, in 2024 and in the first ten months of
+2026, come from an exploratory check.
 
 \subsection{Portuguese markers mirror English ones (H3)}
 \label{sec:h3}
 
-The Portuguese markers turned out to be largely translations of English ones. Of the 349 Portuguese
-markers, 72\% translate into an English marker, against 44\% of their controls. Among the pairs in
-which only one of the two words hits, the marker is the one that hits 138 times and the control 40
-times ($p = 4 \times 10^{-14}$). The other direction tells the same story: 49\% of the 437 English
-markers translate into a Portuguese marker, against 22\% of their controls (171 pairs against 53,
-$p = 6 \times 10^{-16}$). Counting the forms of a verb only once, with one pair per dictionary form,
-leaves the conclusion unchanged (92 against 35 pairs in Portuguese and 124 against 45 in English,
-both with $p < 10^{-6}$). Typical pairs are \w{aprofunda} and \w{delves}, \w{moldam} and
-\w{shaping}, and \w{ressaltando} with \w{highlighting} or \w{underscores}, while \w{crucial} is a
-marker in both languages.
+The Portuguese markers turned out to be largely translations of English ones
+(Figure~\ref{fig:h3}). Of the 349 Portuguese markers, 72\% translate into an English marker, against
+44\% of their controls ($p = 4 \times 10^{-14}$ in the paired test). The other direction tells the
+same story: 49\% of the 437 English markers translate into a Portuguese marker, against 22\% of
+their controls ($p = 6 \times 10^{-16}$). Counting the forms of a verb only once, with one pair per
+dictionary form, leaves the conclusion unchanged ($p < 10^{-6}$ in both directions). Typical pairs
+are \w{aprofunda} and \w{delves}, \w{moldam} and \w{shaping}, and \w{ressaltando} with
+\w{highlighting} or \w{underscores}, while \w{crucial} is a marker in both languages.
+
+\begin{figure}[!htb]
+  \centering
+  \input{figures/h3-hits}
+  \caption{Share of the 349 Portuguese and 437 English markers, and of their matched controls, with
+    a translation among the other language's markers.}
+  \label{fig:h3}
+\end{figure}
 
 The controls hit fairly often as well. The English set includes frequent words such as
 \w{including}, \w{approach}, \w{using} and \w{this}, on which many translations land, and this is
@@ -711,75 +721,59 @@ author's check of 50 words: two were wrong and one lacked a common translation, 
 that changed a hit favored the controls.
 
 H3 fares differently in its two parts. The part about style holds, since style words have been the
-majority of excess words in both languages since 2024 (Figure~\ref{fig:excess}), whereas content
+majority of excess words in both languages since 2024 (Figure~\ref{fig:excess}), while content
 words led in the pandemic years. The part about difference fails, because the Portuguese markers
-largely mirror the English ones. The Portuguese of chatbots seems to follow English word choices.
-This agrees with reports that AI writing suggestions pull texts toward Western styles
-\cite{agarwal2025homogenize} and with the news study cited above, which found verbs such as
-\w{ressaltar} and \w{destacar} among the AI-associated words of Portuguese
-\cite{juzek2026crosslingual}.
+largely mirror the English ones. Chatbots' Portuguese seems to follow English word choices. This
+agrees with reports that AI writing suggestions pull texts toward Western styles
+\cite{agarwal2025homogenize} and with the study of news, which found verbs such as \w{ressaltar}
+and \w{destacar} among the AI-associated Portuguese words \cite{juzek2026crosslingual}.
 
 \subsection{Chatbots add markers, some far more than others}
 \label{sec:experiment}
 
 The rewriting experiment looks at the footprint from the other side, on texts whose history we
 know. All three chatbots added markers to abstracts written before ChatGPT, but in very different
-amounts (Table~\ref{tab:experiment}). When polishing English abstracts, ChatGPT and Gemini added
-about five markers per text, raising the average from 8.1 to 13.2, while Claude added about one.
-When polishing Portuguese abstracts, the three added 2.2, 2.4 and 0.8 markers. When translating,
-they wrote 3.6, 1.5 and 0.3 markers more than the authors' own English, and the last figure is
-indistinguishable from zero. For ChatGPT and Gemini, markers are much more common among the words
-inserted than among the words removed. Of the 92 words that ChatGPT added to English abstracts, for
-instance, 40 were markers, against 1 of the 46 words it dropped ($p = 4 \times 10^{-8}$). For
-Claude, which changed fewer words, the difference is smaller and not always significant. All three
-models added \w{across}, \w{findings}, \w{these}, \w{using} and \w{whereas} to English abstracts,
-and Figure~\ref{fig:site-time-machine} shows one of ChatGPT's rewrites.
+amounts (Figure~\ref{fig:experiment}, left). When polishing English abstracts, ChatGPT and Gemini
+added about five markers per text, raising the average from 8.1 to 13.2, while Claude added about
+one. In Portuguese, all three added fewer: 2.2, 2.4 and 0.8 markers per text. When translating,
+ChatGPT wrote 3.6 more markers than the authors' own English and Gemini 1.5, while Claude's 0.3
+cannot be told apart from zero.
 
-\begin{table}[t]
+\begin{figure}[!htb]
   \centering
-  \caption{What three chatbots add to 80 abstracts per task published from 2019 to 2021: markers per
-    text before and after the chatbot's pass (for translations, the authors' own English and the
-    chatbot's), the change with its 95\% bootstrap interval, and how many of the words each model
-    added or dropped are markers. $p$: one-sided Fisher exact test, descriptive only, since words
-    of the same texts are not independent.}
-  \label{tab:experiment}
-  \footnotesize
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{llccccr}
-    \toprule
-    Task & Chatbot & Markers per text & Change & Added & Dropped & $p$ \\
-    \midrule
-    Polish Portuguese & ChatGPT & 6.65 $\to$ 8.86 & $+2.21$ [1.70, 2.77] & 13 of 47 & 0 of 22 & 0.004 \\
-                      & Gemini  & 6.65 $\to$ 9.09 & $+2.44$ [1.89, 2.95] & 22 of 67 & 6 of 85 & $5 \times 10^{-5}$ \\
-                      & Claude  & 6.65 $\to$ 7.44 & $+0.79$ [0.45, 1.15] & 4 of 16  & 1 of 17 & 0.15 \\
-    \midrule
-    Polish English    & ChatGPT & 8.14 $\to$ 13.25 & $+5.11$ [4.54, 5.69] & 40 of 92 & 1 of 46 & $4 \times 10^{-8}$ \\
-                      & Gemini  & 8.14 $\to$ 13.24 & $+5.10$ [4.38, 5.81] & 37 of 85 & 6 of 96 & $2 \times 10^{-9}$ \\
-                      & Claude  & 8.14 $\to$ 9.28  & $+1.14$ [0.75, 1.50] & 7 of 13  & 2 of 19 & 0.01 \\
-    \midrule
-    Translate         & ChatGPT & 6.95 $\to$ 10.56 & $+3.61$ [2.91, 4.33] & 20 of 50 & 1 of 39 & $1 \times 10^{-5}$ \\
-                      & Gemini  & 6.95 $\to$ 8.45  & $+1.50$ [0.95, 2.05] & 10 of 24 & 2 of 29 & 0.003 \\
-                      & Claude  & 6.95 $\to$ 7.25  & $+0.30$ [$-0.12$, 0.75] & 3 of 12 & 1 of 16 & 0.20 \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+  \input{figures/experiment}
+  \caption{Left: markers added per text in 80 abstracts per task, published from 2019 to 2021 (for
+    translations, the chatbot's English against the authors' own), with 95\% bootstrap intervals.
+    Right: rise, after polishing, in the share of abstracts with a marker of the 2025 cross-fitted
+    sets.}
+  \label{fig:experiment}
+\end{figure}
+
+The words that the chatbots change point the same way. For ChatGPT and Gemini, markers are much
+more common among the words inserted than among the words removed. Of the 92 words that ChatGPT
+added to English abstracts, for instance, 40 were markers, against 1 of the 46 words it dropped
+($p = 4 \times 10^{-8}$), and the difference is significant for both chatbots in all three tasks
+($p \le 0.004$). For Claude, which changed fewer words, the difference is smaller and significant
+only when polishing English ($p = 0.01$). All three models added \w{across}, \w{findings},
+\w{these}, \w{using} and \w{whereas} to English abstracts, and
+Figure~\ref{fig:site-time-machine} shows one of ChatGPT's rewrites.
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=0.78\textwidth]{figures/site-time-machine.png}
-  \caption{ChatGPT inserts marker words when it polishes an abstract from 2019. Time machine screen
-    of IAês. Left: the original, with the words ChatGPT removed struck through. Right: the rewrite,
-    with inserted words in green and inserted words that are SciELO markers outlined.}
+  \includegraphics[width=0.7\textwidth]{figures/site-time-machine.png}
+  \caption{Time machine screen of IAês: ChatGPT polishes an abstract from 2019. Left: the original,
+    with removed words struck through. Right: the rewrite, with inserted words in green and
+    inserted SciELO markers outlined.}
   \label{fig:site-time-machine}
 \end{figure}
 
-The experiment also shows that the markers catch an edit more easily in English. With the
-cross-fitted sets of 2025, polishing raised the share of English abstracts with a marker by 29
-(ChatGPT), 41 (Gemini) and 8 points (Claude), but the share of Portuguese abstracts by only 8, 14
-and 0 points. This matters for H2, because similar rises in the two languages may hide more editing
-of the Portuguese abstracts than of the English ones. The rates are too rough, however, to turn the
-bound into an estimate of actual use, since one pass by a 2026 chatbot does not reproduce how the
-tools were really used, with older models, repeated passes and drafting.
+The experiment also shows that the markers catch an edit more easily in English
+(Figure~\ref{fig:experiment}, right). With the 2025 cross-fitted sets, polishing by ChatGPT or
+Gemini raised the share of abstracts with a marker by 29 and 41 points in English, but by only 8
+and 14 points in Portuguese. This matters for H2, because similar rises in the two languages may
+hide more editing of the Portuguese abstracts than of the English ones. The rates are too rough,
+however, to turn the bound into an estimate of actual use: one pass by a 2026 chatbot does not
+reproduce real use, with older models, repeated passes and drafting.
 
 \subsection{Alternative explanations}
 \label{sec:alternatives}
@@ -803,31 +797,31 @@ paper has both abstracts.
 \subsection{Discussion}
 \label{sec:discussion}
 
-Our reading of these results is that the share of SciELO abstracts touched by an LLM is probably
-well above the lower bound. The bound counts only edits that leave a marker, and the experiment
-shows that a polishing pass often leaves none, especially in Portuguese. Studies of full texts,
-which give a chatbot more room to leave a trace, find signs of LLM influence in most articles of
-2025 \cite{siler2026diffusion,holzwarth2026most}, and one of them estimates 53\% even for biomedical
-abstracts of 2025 \cite{holzwarth2026most}. Our bounds are of the same order as those for the
-Korean abstracts of 2025, which ranged from 10.5\% with single words to 20.6\% with a word set
-chosen on half of the journals \cite{lee2026korean}.
+Our reading of these results is that the share of SciELO abstracts processed with an LLM is
+probably well above the lower bound. The bound counts only edits that leave a marker, and the
+experiment shows that a polishing pass often leaves none, especially in Portuguese. Studies of full
+texts, which give a chatbot more room to leave a trace, find signs of LLM influence in most articles
+published in 2025 \cite{siler2026diffusion,holzwarth2026most}, and one of them estimates 53\% even
+for the biomedical abstracts of that year \cite{holzwarth2026most}. Our bounds are of the same
+order as those for the 2025 Korean abstracts, which ranged from 10.5\% with single words to 20.6\%
+with a word set chosen on half of the journals \cite{lee2026korean}.
 
 We expected the English abstracts to carry most of the footprint, and they did not. Measured in
 markers, the Portuguese footprint ended up close in size to the English one. English may have moved
 first, as it did in Korean journals \cite{koo2026lexical,lee2026korean}, perhaps because the
-pressure to publish in English made the English version the first one authors took to a chatbot,
-but by 2025 the Portuguese abstracts had caught up. It seems that once authors adopt the tools,
-they use them on both versions, directly or through translation.
+pressure to publish in English sent the English version to a chatbot first, but by 2025 the
+Portuguese abstracts had caught up. It seems that once authors adopt the tools, they use them on
+both versions, directly or through translation.
 
-The markers themselves change over time. The Portuguese \w{crucial} appeared in 1.63\% of the
-abstracts of 2025 and in 0.79\% of those of 2026 so far. The partial year may explain part of the
-drop, but it also fits the turnover of favored words described in Section~\ref{sec:vocab}. Anyone
-who wants to keep monitoring will need to choose the marker sets anew each year.
+The markers themselves change over time. The Portuguese \w{crucial} appeared in 1.63\% of the 2025
+abstracts and in 0.79\% of the 2026 abstracts so far. The partial year may explain part of the
+drop, but it also fits the turnover of favored words described in Section~\ref{sec:vocab}.
+Continued monitoring will need new marker sets each year.
 
 One caution applies to everything above: a marker in a single abstract proves nothing. In 2021 and
-2022, before ChatGPT, between 31\% and 39\% of the abstracts of the paired sample already contained
+2022, before ChatGPT, between 31\% and 39\% of the abstracts in the paired sample already contained
 one of the 2025 or 2026 markers of their language, because many markers are ordinary words that
-chatbots merely use more often. For this reason the site marks the words of a reader's own text
+chatbots merely use more often. For this reason the site marks the words in a reader's own text
 without passing judgment on it.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -837,8 +831,9 @@ without passing judgment on it.
 LLM chatbots have left a measurable footprint in the abstracts of the SciELO Brazil journals that
 deposit them in Crossref, in Portuguese as well as in English. H1 holds: from 2018 to 2022, no more
 than six style words a year rose above their trend in either language, and in 2025, 108 did in
-English and 69 in Portuguese. If the texts that no LLM touched kept to their trend, at least 17\% of
-the English and 13\% of the Portuguese abstracts of 2025 went through an LLM. H2 is not supported.
+English and 69 in Portuguese. If the texts written without an LLM kept to their trend, at least
+17\% of the English and 13\% of the Portuguese abstracts published in 2025 were processed with an
+LLM. H2 is not supported.
 Within the same papers, the English abstracts did not gain clearly more markers than the Portuguese
 ones, although a lead of a few points remains possible. H3 holds only in part. The Portuguese
 excess words are mostly style words, as expected, but they largely translate the English ones,
@@ -846,11 +841,17 @@ which refutes the claim that the two sets differ. The footprint also depends on 
 ChatGPT and Gemini added about five markers to each English abstract they polished, and Claude
 about one.
 
+The main contribution of the study is the method behind these numbers. It shows that this footprint
+can be measured in a corpus about a hundred times smaller than PubMed, and in two languages at
+once, if the same journals are compared across years, abstract length is held fixed and the markers
+are chosen apart from the texts they measure. The same steps apply to other collections and
+languages with paired abstracts, and the code is open for that.
+
 The study has limitations, starting with the data. Crossref covers some journal-years and not
 others, so the balanced panels of the main analyses hold only 84 to 181 of the 427 journals, which
 may be more international than the rest, and 2026 runs only through October. We studied abstracts
 only and set the Spanish ones aside. The corpus is about a hundred times smaller than PubMed, which
-left the Portuguese marker sets of 2023 and 2024 nearly empty, and since words are counted in the
+left the 2023 and 2024 Portuguese marker sets nearly empty, and since words are counted in the
 form in which they appear, a Portuguese verb spread over many forms may reach the thresholds later.
 
 Some choices of method could be stricter. The split by DOI puts the same journals in both halves,
@@ -893,9 +894,9 @@ serves policy better, because it follows the impact without judging any single a
 \section*{Declaration of AI use}
 
 The authors used Claude (Anthropic), through Claude Code with the Claude Opus 5.5 and Claude Fable
-5.2 models, for three tasks: improving the writing of the text, with spelling corrections and more
-fluent phrasing; searching the literature through deep search with the Exa search engine; and
-speeding up the development of the code of the IAês site. As part of the method
+5.2 models, for four tasks: improving the writing of the text, with spelling corrections and more
+fluent phrasing; drawing figures; searching the literature through deep search with the Exa search
+engine; and speeding up the development of the IAês site's code. As part of the method
 (Section~\ref{sec:method}), Claude Opus 5.5 labeled and translated words, and ChatGPT, Gemini and
 Claude Sonnet 5.5 rewrote and translated abstracts in the experiment. The authors take full
 responsibility for the content of this paper.

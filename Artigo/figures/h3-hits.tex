@@ -1,0 +1,22 @@
+% Figure: markers and controls that translate into a marker of the other language
+% (analysis/crosslang/report.md).
+\begin{tikzpicture}
+  \begin{axis}[
+      xbar, /pgf/bar width=7pt, width=0.6\textwidth, height=3.2cm,
+      xmin=0, xmax=100, xtick={0,25,50,75,100}, xlabel={Words that hit (\%)},
+      ymin=0.4, ymax=2.6, ytick={1,2},
+      yticklabels={English words into Portuguese, Portuguese words into English},
+      tick label style={font=\scriptsize}, label style={font=\footnotesize},
+      axis lines*=left, xmajorgrids, grid style={gridline}, major tick length=2pt,
+      axis line style={ink2}, tick style={ink2},
+      nodes near coords, nodes near coords style={font=\scriptsize, text=ink},
+      legend style={at={(1.03,0.95)}, anchor=north west, draw=none, fill=none,
+        font=\scriptsize, cells={anchor=west}},
+      legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.24cm,0.12cm);},
+      reverse legend,
+    ]
+    \addplot[fill=content, draw=none] coordinates {(22,1) (44,2)};
+    \addplot[fill=excess, draw=none] coordinates {(49,1) (72,2)};
+    \legend{matched controls, markers}
+  \end{axis}
+\end{tikzpicture}
